@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Order | AMANZ</title>
+    
+    <!-- Favicon & Home Screen Icon -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="apple-touch-icon.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
+
+    <link rel="stylesheet" href="style9.css">
+</head>
+
+<body>
+
+    <header class="scrolled">
+        <nav>
+            <a href="index.html" class="logo">
+                AMANZ
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html#home">Home</a></li>
+                <li><a href="index.html#arrivals">Collections</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>    
+    </header>
+
+    <main>
+        <section class="order-section">
+            <div class="order-container">
+                <!-- Left: Product Preview -->
+                <div class="product-order-preview">
+                    <img id="productImage" src="afnan-removebg-preview.png" alt="Product">
+                    <div class="order-product-info">
+                        <h1 id="productName">Luxury Fragrance</h1>
+                        <p class="order-price" id="productPriceDisplay">₹599</p>
+                        <p style="opacity: 0.7;">Delivery Charge: ₹60</p>
+                    </div>
+                </div>
+
+                <!-- Right: Order Form -->
+                <div class="order-form-container">
+                    <h2>Shipping Details</h2>
+                    <form class="order-form" id="orderForm">
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" placeholder="WhatsApp number" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <div class="qty-control">
+                                    <button type="button" class="qty-btn" id="minusQty">-</button>
+                                    <input type="text" id="quantity" value="1" readonly style="width: 40px; text-align: center; border: none; background: transparent; font-weight: bold; font-family: inherit; font-size: 1.1rem; color: var(--text-main); display: inline-block;">
+                                    <button type="button" class="qty-btn" id="plusQty">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Full Address</label>
+                            <textarea id="address" rows="3" placeholder="House/Flat No, Street, City, State, PIN" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landmark">Landmark (Optional)</label>
+                            <input type="text" id="landmark" placeholder="Near XYZ temple/shop">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <div class="payment-methods">
+                                <label class="payment-method-card active" id="methodCOD">
+                                    <input type="radio" name="paymentMethod" value="COD" checked style="display:none;">
+                                    <div class="pm-content">
+                                        <i class="fas fa-truck-moving"></i>
+                                        <span>Cash on Delivery</span>
+                                    </div>
+                                </label>
+                                <label class="payment-method-card" id="methodUPI">
+                                    <input type="radio" name="paymentMethod" value="UPI" style="display:none;">
+                                    <div class="pm-content">
+                                        <i class="fas fa-qrcode"></i>
+                                        <span>Scan & Pay (UPI)</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Scan & Pay Section (Hidden by default) -->
+                        <div id="upiPaymentSection" class="upi-payment-section" style="display: none;">
+                            <div class="upi-instructions">
+                                <p><strong>Scan the QR code below using any UPI App</strong> (Google Pay, PhonePe, Paytm, BHIM, etc.) to complete payment.</p>
+                            </div>
+                            <div class="qr-container-wrapper">
+                                <div class="qr-gpay-card">
+                                    <div class="qr-gpay-header">
+                                        <div class="gpay-profile-pic">A</div>
+                                        <div class="gpay-profile-info">
+                                            <span class="gpay-name">Aman Muhammed777</span>
+                                            <span class="gpay-upi">amanmuhamed777@okicici</span>
+                                        </div>
+                                    </div>
+                                    <div class="qr-image-box">
+                                        <a id="upiPayLink" href="#" style="display: block; width: 100%;">
+                                            <img id="upiQrImage" src="aman_gpay_qr.png" alt="UPI QR Code" class="qr-image-ele">
+                                        </a>
+                                    </div>
+                                    <div style="margin-top: 15px; text-align: center;">
+                                        <a id="upiPayBtn" class="confirm-order-btn" style="background:#cd1c18; padding: 12px 20px; font-size: 0.9rem; margin: 0 auto; max-width: 250px; display: inline-flex; text-decoration: none;" href="#">
+                                            <i class="fas fa-mobile-alt"></i> PAY VIA UPI APP
+                                        </a>
+                                    </div>
+                                    <div class="qr-gpay-footer">
+                                        <p>Scan to pay with any UPI app</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Direct Bank Account Transfer details -->
+                            <div class="bank-details-card" style="margin-top: 10px; width: 100%; max-width: 320px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-left: auto; margin-right: auto; text-align: left; box-sizing: border-box;">
+                                <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--burgundy); margin-top: 0; margin-bottom: 15px; text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif;">
+                                    <i class="fas fa-university" style="color: #cd1c18;"></i> Direct Bank Transfer
+                                </h4>
+                                <div style="font-size: 0.82rem; color: var(--text-main); display: flex; flex-direction: column; gap: 10px; font-family: 'Poppins', sans-serif; line-height: 1.5;">
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Bank Name:</span> <strong style="font-weight: 600;">Federal Bank</strong></div>
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Account Name:</span> <strong style="font-weight: 600;">Aman Muhammed</strong></div>
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">Account Number:</span> <strong style="font-weight: 600; letter-spacing: 0.5px;">123456789012</strong></div>
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: var(--text-dim);">IFSC Code:</span> <strong style="font-weight: 600; color: #cd1c18; letter-spacing: 0.5px;">FDRL0001234</strong></div>
+                                </div>
+                            </div>
+                            
+                            
+                            <div class="form-group">
+                                <label>Upload Payment Screenshot</label>
+                                <div class="screenshot-upload-box" id="screenshotDropzone">
+                                    <input type="file" id="paymentScreenshot" accept="image/*" style="display: none;">
+                                    <div class="upload-placeholder" id="uploadPlaceholder">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>Click or Drag screenshot here</p>
+                                        <span>Supported formats: JPG, PNG (Max 2MB)</span>
+                                    </div>
+                                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                                        <img id="screenshotImg" src="" alt="Payment Screenshot Preview">
+                                        <button type="button" class="remove-screenshot-btn" id="removeScreenshotBtn" title="Remove Screenshot">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-summary-box">
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span id="subtotal">₹599</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span>₹60</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total Amount</span>
+                                <span id="totalAmount">₹659</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="confirm-order-btn">
+                            <i class="fab fa-whatsapp"></i>
+                            CONFIRM ORDER ON WHATSAPP
+                        </button>
+                        
+                        <p style="font-size: 0.75rem; text-align: center; margin-top: 15px; opacity: 0.6;">
+                            * Clicking this button will record your order and open WhatsApp to share details.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Success Modal -->
+        <div id="orderSuccessModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); z-index:2000; align-items:center; justify-content:center; padding:20px;">
+            <div class="checkout-modal-content">
+                <div style="width:80px; height:80px; background:#25D366; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; margin:0 auto 20px;">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h2 style="color:#1a1a1a; margin-bottom:10px;">Order Placed!</h2>
+                <p style="color:#666; margin-bottom:20px;">Your order has been recorded. Please complete the confirmation on WhatsApp.</p>
+                
+                <div style="background:#f8f9fa; padding:20px; border-radius:16px; margin-bottom:25px;">
+                    <p style="font-size:0.8rem; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;">Tracking ID</p>
+                    <h3 id="displayOrderId" style="font-family:'Playfair Display', serif; font-size:1.8rem; color:#cd1c18; letter-spacing:2px;">AMZ-12345</h3>
+                </div>
+
+                <div class="modal-btn-grid">
+                    <button onclick="continueToWhatsApp()" class="confirm-order-btn" style="margin:0;">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </button>
+                    <a href="track-order.html" class="confirm-order-btn alt-btn" style="margin:0;">
+                        Track Order
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="padding: 60px 10% 30px;">
+        <div class="footer-bottom" style="border: none;">
+            <p>&copy; 2026 AMANZ Fragrance. Secure Checkout via WhatsApp.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get URL Params
+            const params = new URLSearchParams(window.location.search);
+            const pName = params.get('product') || 'Luxury Fragrance';
+            pPrice = 599;
+            const pImage = params.get('image') || 'afnan-removebg-preview.png';
+
+            // Populate UI
+            document.getElementById('productName').innerText = pName;
+            document.getElementById('productPriceDisplay').innerText = '₹' + pPrice;
+            document.getElementById('productImage').src = pImage;
+
+            let qty = 1;
+            const qtyInput = document.getElementById('quantity');
+            const subtotalDisplay = document.getElementById('subtotal');
+            const totalDisplay = document.getElementById('totalAmount');
+            
+            // Initial call to update pricing and UPI links
+            setTimeout(updatePrice, 100);
+
+            function updateUpiPayment(total) {
+                const merchantUpi = 'amanmuhamed777@okicici';
+                const merchantName = encodeURIComponent('Aman Muhamed777');
+                const note = encodeURIComponent('AMANZ Fragrance Order');
+                
+                // UPI URL Scheme
+                const upiUrl = `upi://pay?pa=${merchantUpi}&pn=${merchantName}&am=${total}&cu=INR&tn=${note}`;
+                
+                // Update links
+                const payLink = document.getElementById('upiPayLink');
+                const payBtn = document.getElementById('upiPayBtn');
+                if (payLink) payLink.href = upiUrl;
+                if (payBtn) payBtn.href = upiUrl;
+                
+                // Generate QR Code dynamically
+                const qrImage = document.getElementById('upiQrImage');
+                if (qrImage) {
+                    qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}`;
+                }
+            }
+
+            function updatePrice() {
+                const subtotal = pPrice * qty;
+                const shipping = 60;
+                const total = subtotal + shipping;
+                subtotalDisplay.innerText = '₹' + subtotal;
+                totalDisplay.innerText = '₹' + total;
+                updateUpiPayment(total);
+            }
+
+            document.getElementById('plusQty').addEventListener('click', () => {
+                qty++;
+                qtyInput.value = qty;
+                updatePrice();
+            });
+
+            document.getElementById('minusQty').addEventListener('click', () => {
+                if (qty > 1) {
+                    qty--;
+                    qtyInput.value = qty;
+                    updatePrice();
+                }
+            });
+
+            // Payment Method Selection Toggle
+            const methodCOD = document.getElementById('methodCOD');
+            const methodUPI = document.getElementById('methodUPI');
+            const upiPaymentSection = document.getElementById('upiPaymentSection');
+            const paymentRadioButtons = document.getElementsByName('paymentMethod');
+
+            function selectPaymentMethod(method) {
+                if (method === 'COD') {
+                    methodCOD.classList.add('active');
+                    methodUPI.classList.remove('active');
+                    document.querySelector('input[value="COD"]').checked = true;
+                    // Hide UPI card with clean height animation mock
+                    upiPaymentSection.style.display = 'none';
+                } else {
+                    methodUPI.classList.add('active');
+                    methodCOD.classList.remove('active');
+                    document.querySelector('input[value="UPI"]').checked = true;
+                    // Show Scanner Details with GSAP animation
+                    upiPaymentSection.style.display = 'flex';
+                    gsap.fromTo(upiPaymentSection, 
+                        { opacity: 0, y: -15 }, 
+                        { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }
+                    );
+                }
+            }
+
+            methodCOD.addEventListener('click', () => selectPaymentMethod('COD'));
+            methodUPI.addEventListener('click', () => selectPaymentMethod('UPI'));
+
+            // Screenshot Upload and Drag & Drop handler
+            const screenshotInput = document.getElementById('paymentScreenshot');
+            const screenshotDropzone = document.getElementById('screenshotDropzone');
+            const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+            const uploadPreview = document.getElementById('uploadPreview');
+            const screenshotImg = document.getElementById('screenshotImg');
+            const removeScreenshotBtn = document.getElementById('removeScreenshotBtn');
+            let screenshotBase64 = '';
+
+            screenshotDropzone.addEventListener('click', (e) => {
+                if (e.target.closest('#removeScreenshotBtn')) return;
+                screenshotInput.click();
+            });
+
+            screenshotInput.addEventListener('change', handleFileSelect);
+
+            screenshotDropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                screenshotDropzone.style.borderColor = 'var(--burgundy)';
+                screenshotDropzone.style.background = 'rgba(107, 29, 47, 0.05)';
+            });
+
+            screenshotDropzone.addEventListener('dragleave', () => {
+                screenshotDropzone.style.borderColor = 'rgba(107, 29, 47, 0.3)';
+                screenshotDropzone.style.background = '#fff';
+            });
+
+            screenshotDropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                screenshotDropzone.style.borderColor = 'rgba(107, 29, 47, 0.3)';
+                screenshotDropzone.style.background = '#fff';
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    screenshotInput.files = e.dataTransfer.files;
+                    handleFileSelect({ target: { files: e.dataTransfer.files } });
+                }
+            });
+
+            removeScreenshotBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                screenshotInput.value = '';
+                screenshotBase64 = '';
+                screenshotImg.src = '';
+                uploadPreview.style.display = 'none';
+                uploadPlaceholder.style.display = 'block';
+            });
+
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('Receipt image is too large. Please upload an image under 2MB.');
+                        screenshotInput.value = '';
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        screenshotBase64 = event.target.result;
+                        screenshotImg.src = screenshotBase64;
+                        uploadPlaceholder.style.display = 'none';
+                        uploadPreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            // Form Submit to WhatsApp
+            const orderForm = document.getElementById('orderForm');
+            let currentWhatsAppURL = '';
+
+            orderForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const name = document.getElementById('fullName').value;
+                const phone = document.getElementById('phone').value;
+                const address = document.getElementById('address').value;
+                const landmark = document.getElementById('landmark').value;
+                const subtotal = pPrice * qty;
+                const shipping = 60;
+                const finalTotal = subtotal + shipping;
+                
+                const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+                const upiRefVal = '';
+
+                // Generate Order ID
+                const orderId = 'AMZ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+                
+                // Detect Source
+                const source = params.get('source') || (document.referrer.includes('google') ? 'Google' : 'Website');
+
+                // Save Order to LocalStorage
+                const orderData = {
+                    id: orderId,
+                    customerName: name,
+                    customerPhone: phone,
+                    customerAddress: address,
+                    customerLandmark: landmark,
+                    productName: pName,
+                    quantity: qty,
+                    subtotal: subtotal,
+                    shipping: shipping,
+                    total: finalTotal,
+                    status: 'Pending',
+                    source: source,
+                    paymentMethod: selectedMethod,
+                    upiRefNo: selectedMethod === 'UPI' ? upiRefVal : '',
+                    screenshot: selectedMethod === 'UPI' ? screenshotBase64 : '',
+                    timestamp: new Date().toISOString()
+                };
+
+                let orders = JSON.parse(localStorage.getItem('amanz_orders') || '[]');
+                orders.push(orderData);
+                localStorage.setItem('amanz_orders', JSON.stringify(orders));
+
+                // Formulate payment details for WhatsApp message
+                let methodMsg = `💳 *Payment Method:* Cash on Delivery (COD)%0A`;
+                if (selectedMethod === 'UPI') {
+                    methodMsg = `💳 *Payment Method:* Scan & Pay (UPI)%0A` +
+                                (upiRefVal ? `🔢 *Transaction UTR/Ref:* ${upiRefVal}%0A` : '') +
+                                (screenshotBase64 ? `📸 *Screenshot:* Attached during checkout%0A` : '');
+                }
+
+                const message = `✨ *NEW ORDER - AMANZ FRAGRANCE* ✨%0A%0A` +
+                    `📝 *Order ID:* ${orderId}%0A` +
+                    `📦 *Product:* ${pName}%0A` +
+                    `🔢 *Quantity:* ${qty}%0A` +
+                    `💵 *Subtotal:* ₹${subtotal}%0A` +
+                    `🚚 *Delivery Charge:* ₹${shipping}%0A` +
+                    `💰 *Total Amount:* ₹${finalTotal}%0A%0A` +
+                    methodMsg + `%0A` +
+                    `👤 *Customer Info:*%0A` +
+                    `• *Name:* ${name}%0A` +
+                    `• *Phone:* ${phone}%0A%0A` +
+                    `📍 *Delivery Address:*%0A` +
+                    `${address}%0A` +
+                    (landmark ? `🚩 *Landmark:* ${landmark}%0A` : '') +
+                    `%0A🚀 *Please confirm my order.*`;
+
+                currentWhatsAppURL = `https://wa.me/917907731688?text=${message}`;
+                
+                // Show Success Modal
+                document.getElementById('displayOrderId').innerText = orderId;
+                document.getElementById('orderSuccessModal').style.display = 'flex';
+                
+                gsap.from('#orderSuccessModal div', { scale: 0.8, opacity: 0, duration: 0.5, ease: 'back.out(1.7)' });
+            });
+
+            window.continueToWhatsApp = () => {
+                window.open(currentWhatsAppURL, '_blank');
+            };
+
+            // Mobile menu toggle logic
+            const menuToggle = document.getElementById('menuToggle');
+            const navLinks = document.querySelector('.nav-links');
+            if (menuToggle && navLinks) {
+                menuToggle.addEventListener('click', () => {
+                    navLinks.classList.toggle('active');
+                    const spans = menuToggle.querySelectorAll('span');
+                    spans.forEach((span, index) => {
+                        if (navLinks.classList.contains('active')) {
+                            if (index === 0) span.style.transform = 'rotate(45deg) translate(5px, 5px)';
+                            if (index === 1) span.style.opacity = '0';
+                            if (index === 2) span.style.transform = 'rotate(-45deg) translate(5px, -5px)';
+                        } else {
+                            span.style.transform = 'none';
+                            span.style.opacity = '1';
+                        }
+                    });
+                });
+            }
+
+            // Page animations
+            gsap.from('.product-order-preview', { opacity: 0, x: -50, duration: 1, ease: 'power2.out' });
+            gsap.from('.order-form-container', { opacity: 0, x: 50, duration: 1, ease: 'power2.out' });
+        });
+
+        // Lenis smooth scroll
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+    </script>
+</body>
+
+</html>
