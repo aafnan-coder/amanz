@@ -393,87 +393,99 @@
                     reader.readAsDataURL(file);
                 }
             }
+            
+            const ORDERS_API_URL = 'http://localhost:4000/api/orders';
 
-            // Form Submit to WhatsApp
-            const orderForm = document.getElementById('orderForm');
-            let currentWhatsAppURL = '';
+orderForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
 
-            orderForm.addEventListener('submit', (e) => {
-                e.preventDefault();
+  const name = document.getElementById('fullName').value;
+  const phone = document.getElementById('phone').value;
+  const address = document.getElementById('address').value;
+  const landmark = document.getElementById('landmark').value;
+  const subtotal = pPrice * qty;
+  const shipping = 60;
+  const finalTotal = subtotal + shipping;
+  const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const upiRefVal = '';
 
-                const name = document.getElementById('fullName').value;
-                const phone = document.getElementById('phone').value;
-                const address = document.getElementById('address').value;
-                const landmark = document.getElementById('landmark').value;
-                const subtotal = pPrice * qty;
-                const shipping = 60;
-                const finalTotal = subtotal + shipping;
-                
-                const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-                const upiRefVal = '';
+  const orderId = 'AMZ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+  const source = params.get('source') || (document.referrer.includes('google') ? 'Google' : 'Website');
 
-                // Generate Order ID
-                const orderId = 'AMZ-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-                
-                // Detect Source
-                const source = params.get('source') || (document.referrer.includes('google') ? 'Google' : 'Website');
+  const orderData = {
+    id: orderId,
+    customerName: name,
+    customerPhone: phone,
+    customerAddress: address,
+    customerLandmark: landmark,
+    productName: pName,
+    quantity: qty,
+    subtotal: subtotal,
+    shipping: shipping,
+    total: finalTotal,
+    status: 'Pending',
+    source: source,
+    paymentMethod: selectedMethod,
+    upiRefNo: selectedMethod === 'UPI' ? upiRefVal : '',
+    screenshot: selectedMethod === 'UPI' ? screenshotBase64 : ''
+  };
 
-                // Save Order to LocalStorage
-                const orderData = {
-                    id: orderId,
-                    customerName: name,
-                    customerPhone: phone,
-                    customerAddress: address,
-                    customerLandmark: landmark,
-                    productName: pName,
-                    quantity: qty,
-                    subtotal: subtotal,
-                    shipping: shipping,
-                    total: finalTotal,
-                    status: 'Pending',
-                    source: source,
-                    paymentMethod: selectedMethod,
-                    upiRefNo: selectedMethod === 'UPI' ? upiRefVal : '',
-                    screenshot: selectedMethod === 'UPI' ? screenshotBase64 : '',
-                    timestamp: new Date().toISOString()
-                };
+  const submitBtn = orderForm.querySelector('button[type="submit"]');
+  const originalBtnText = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = 'Placing order...';
 
-                let orders = JSON.parse(localStorage.getItem('amanz_orders') || '[]');
-                orders.push(orderData);
-                localStorage.setItem('amanz_orders', JSON.stringify(orders));
+  try {
+    const response = await fetch(ORDERS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData)
+    });
 
-                // Formulate payment details for WhatsApp message
-                let methodMsg = `💳 *Payment Method:* Cash on Delivery (COD)%0A`;
-                if (selectedMethod === 'UPI') {
-                    methodMsg = `💳 *Payment Method:* Scan & Pay (UPI)%0A` +
-                                (upiRefVal ? `🔢 *Transaction UTR/Ref:* ${upiRefVal}%0A` : '') +
-                                (screenshotBase64 ? `📸 *Screenshot:* Attached during checkout%0A` : '');
-                }
+    const result = await response.json();
 
-                const message = `✨ *NEW ORDER - AMANZ FRAGRANCE* ✨%0A%0A` +
-                    `📝 *Order ID:* ${orderId}%0A` +
-                    `📦 *Product:* ${pName}%0A` +
-                    `🔢 *Quantity:* ${qty}%0A` +
-                    `💵 *Subtotal:* ₹${subtotal}%0A` +
-                    `🚚 *Delivery Charge:* ₹${shipping}%0A` +
-                    `💰 *Total Amount:* ₹${finalTotal}%0A%0A` +
-                    methodMsg + `%0A` +
-                    `👤 *Customer Info:*%0A` +
-                    `• *Name:* ${name}%0A` +
-                    `• *Phone:* ${phone}%0A%0A` +
-                    `📍 *Delivery Address:*%0A` +
-                    `${address}%0A` +
-                    (landmark ? `🚩 *Landmark:* ${landmark}%0A` : '') +
-                    `%0A🚀 *Please confirm my order.*`;
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || 'Failed to save order');
+    }
 
-                currentWhatsAppURL = `https://wa.me/917907731688?text=${message}`;
-                
-                // Show Success Modal
-                document.getElementById('displayOrderId').innerText = orderId;
-                document.getElementById('orderSuccessModal').style.display = 'flex';
-                
-                gsap.from('#orderSuccessModal div', { scale: 0.8, opacity: 0, duration: 0.5, ease: 'back.out(1.7)' });
-            });
+    // ---- Order saved successfully — now build WhatsApp message + show modal ----
+    let methodMsg = `💳 *Payment Method:* Cash on Delivery (COD)%0A`;
+    if (selectedMethod === 'UPI') {
+      methodMsg = `💳 *Payment Method:* Scan & Pay (UPI)%0A` +
+        (upiRefVal ? `🔢 *Transaction UTR/Ref:* ${upiRefVal}%0A` : '') +
+        (screenshotBase64 ? `📸 *Screenshot:* Attached during checkout%0A` : '');
+    }
+
+    const message = `✨ *NEW ORDER - AMANZ FRAGRANCE* ✨%0A%0A` +
+      `📝 *Order ID:* ${orderId}%0A` +
+      `📦 *Product:* ${pName}%0A` +
+      `🔢 *Quantity:* ${qty}%0A` +
+      `💵 *Subtotal:* ₹${subtotal}%0A` +
+      `🚚 *Delivery Charge:* ₹${shipping}%0A` +
+      `💰 *Total Amount:* ₹${finalTotal}%0A%0A` +
+      methodMsg + `%0A` +
+      `👤 *Customer Info:*%0A` +
+      `• *Name:* ${name}%0A` +
+      `• *Phone:* ${phone}%0A%0A` +
+      `📍 *Delivery Address:*%0A` +
+      `${address}%0A` +
+      (landmark ? `🚩 *Landmark:* ${landmark}%0A` : '') +
+      `%0A🚀 *Please confirm my order.*`;
+
+    currentWhatsAppURL = `https://wa.me/917907731688?text=${message}`;
+
+    document.getElementById('displayOrderId').innerText = orderId;
+    document.getElementById('orderSuccessModal').style.display = 'flex';
+    gsap.from('#orderSuccessModal div', { scale: 0.8, opacity: 0, duration: 0.5, ease: 'back.out(1.7)' });
+
+  } catch (err) {
+    console.error('Order submission failed:', err);
+    alert('Sorry, we could not save your order. Please check your connection and try again, or contact us directly on WhatsApp.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnText;
+  }
+});
 
             window.continueToWhatsApp = () => {
                 window.open(currentWhatsAppURL, '_blank');

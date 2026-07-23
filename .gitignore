@@ -1,0 +1,5 @@
+.env
+node_modules/
+db/amanz.db
+db/amanz.db-shm
+db/amanz.db-wal
