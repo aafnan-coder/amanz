@@ -52,9 +52,6 @@ db.exec(`CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);`);
 console.log(`[DB] Connected. Using database file: ${DB_PATH}`);
 
 module.exports = db;
-import postgres from 'postgres'
+console.log(`[DB] Connected. Using database file: ${DB_PATH}`);
 
-const connectionString = process.env.DATABASE_URL
-const sql = postgres(connectionString)
-
-export default sql
+module.exports = db;

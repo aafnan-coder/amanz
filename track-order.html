@@ -299,43 +299,61 @@
             trackBtn.addEventListener('click', trackOrder);
             input.addEventListener('keypress', (e) => { if(e.key === 'Enter') trackOrder(); });
 
-            function trackOrder() {
-                const id = input.value.trim().toUpperCase();
-                if (!id) return;
 
-                const orders = JSON.parse(localStorage.getItem('amanz_orders') || '[]');
-                const order = orders.find(o => o.id === id);
+            const ORDERS_API_URL = 'http://localhost:4000/api/orders';
 
-                if (order) {
-                    errorMsg.style.display = 'none';
-                    resultBox.style.display = 'block';
-                    
-                    // Populate data
-                    document.getElementById('resStatus').innerText = order.status;
-                    document.getElementById('resName').innerText = order.customerName;
-                    document.getElementById('resProduct').innerText = order.productName + ' (x' + order.quantity + ')';
-                    document.getElementById('resTotal').innerText = '₹' + order.total;
+async function trackOrder() {
+  const id = input.value.trim().toUpperCase();
+  if (!id) return;
 
-                    // Update tracker UI
-                    document.querySelectorAll('.status-step').forEach(s => s.classList.remove('active', 'completed'));
-                    
-                    if (order.status === 'Pending') {
-                        document.getElementById('step-Pending').classList.add('active');
-                    } else if (order.status === 'Shipped') {
-                        document.getElementById('step-Pending').classList.add('completed');
-                        document.getElementById('step-Shipped').classList.add('active');
-                    } else if (order.status === 'Delivered') {
-                        document.getElementById('step-Pending').classList.add('completed');
-                        document.getElementById('step-Shipped').classList.add('completed');
-                        document.getElementById('step-Delivered').classList.add('active', 'completed');
-                    }
+  trackBtn.disabled = true;
+  const originalBtnText = trackBtn.innerText;
+  trackBtn.innerText = 'Searching...';
 
-                    gsap.from('#resultBox', { opacity: 0, y: 20, duration: 0.5 });
-                } else {
-                    resultBox.style.display = 'none';
-                    errorMsg.style.display = 'block';
-                }
-            }
+  try {
+    const response = await fetch(`${ORDERS_API_URL}/${id}`);
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      resultBox.style.display = 'none';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    const order = result.order;
+    errorMsg.style.display = 'none';
+    resultBox.style.display = 'block';
+
+    document.getElementById('resStatus').innerText = order.status;
+    document.getElementById('resName').innerText = order.customerName;
+    document.getElementById('resProduct').innerText = order.productName + ' (x' + order.quantity + ')';
+    document.getElementById('resTotal').innerText = '₹' + order.total;
+
+    document.querySelectorAll('.status-step').forEach(s => s.classList.remove('active', 'completed'));
+    if (order.status === 'Pending' || order.status === 'Confirmed') {
+      document.getElementById('step-Pending').classList.add('active');
+    } else if (order.status === 'Shipped') {
+      document.getElementById('step-Pending').classList.add('completed');
+      document.getElementById('step-Shipped').classList.add('active');
+    } else if (order.status === 'Delivered') {
+      document.getElementById('step-Pending').classList.add('completed');
+      document.getElementById('step-Shipped').classList.add('completed');
+      document.getElementById('step-Delivered').classList.add('active', 'completed');
+    }
+
+    gsap.from('#resultBox', { opacity: 0, y: 20, duration: 0.5 });
+
+  } catch (err) {
+    console.error('Tracking lookup failed:', err);
+    resultBox.style.display = 'none';
+    errorMsg.style.display = 'block';
+    errorMsg.innerText = 'Could not reach the server. Please try again.';
+  } finally {
+    trackBtn.disabled = false;
+    trackBtn.innerText = originalBtnText;
+  }
+}
+        
 
             // Auto-track if ID in URL
             const params = new URLSearchParams(window.location.search);
